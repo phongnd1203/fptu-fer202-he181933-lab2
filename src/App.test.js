@@ -1,8 +1,20 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen, fireEvent } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+test("buying a ticket updates header count and available stock", () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByLabelText("0 tickets")).toBeInTheDocument();
+  expect(screen.getByText("70")).toBeInTheDocument(); // Avengers stock
+
+  fireEvent.click(screen.getAllByRole("button", { name: "Buy Ticket" })[0]);
+
+  expect(screen.getByLabelText("1 tickets")).toBeInTheDocument();
+  expect(screen.getByText("69")).toBeInTheDocument();
+});
+
+test("sold-out movies cannot be bought", () => {
+  render(<App />);
+  screen
+    .getAllByRole("button", { name: "Sold Out" })
+    .forEach((b) => expect(b).toBeDisabled());
 });
